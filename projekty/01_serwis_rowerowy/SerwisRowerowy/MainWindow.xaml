@@ -1,0 +1,67 @@
+﻿<Window x:Class="SerwisRowerowy.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:SerwisRowerowy"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="550" Width="1000">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1*"/>
+            <ColumnDefinition Width="3*"/>
+        </Grid.ColumnDefinitions>
+        <Border Grid.Column="0" Grid.RowSpan="3" Background="#FFC6D8F5"/>
+        <Border Grid.Column="1" Grid.RowSpan="3" Background="#FFFFFF"/>
+
+        <!-- SEKCJA: Formularz przyjęcia towaru -->
+        <StackPanel Grid.Column="0" Grid.Row="1" Margin="10">
+            <Label Content="Przyjęcie towaru" HorizontalAlignment="Center" FontWeight="Bold" FontSize="11"/>
+            <TextBlock TextWrapping="Wrap" Text="Klient:" FontSize="10"/>
+            <TextBox x:Name="txtKlient"/>
+            <TextBlock TextWrapping="Wrap" Text="Telefon:" FontSize="10"/>
+            <TextBox x:Name="txtTelefon"/>
+            <TextBlock TextWrapping="Wrap" Text="Rower (marka i model):" FontSize="10"/>
+            <TextBox x:Name="txtRower"/>
+            <TextBlock TextWrapping="Wrap" Text="Opis usterki:" FontSize="10"/>
+            <TextBox x:Name="txtOpis" Height="50" TextWrapping="Wrap" AcceptsReturn="True" Padding="5" VerticalContentAlignment="Top"/>
+            <TextBlock TextWrapping="Wrap" Text="Usługi (wybierz kilka):" FontSize="10"/>
+            <ListBox x:Name="lstUslugi" Height="100" SelectionMode="Multiple" />
+            <TextBlock x:Name="lblKoszt" Text="Koszt: 0,00 zł" FontWeight="Bold" FontSize="11" Margin="0,10,0,10"/>
+            <Button x:Name="btnPrzyjmij" Content="Przyjmij" Padding="10,5" Margin="0,20,0,10" Click="BtnPrzyjmij_Click" Background="#FF0090FF" FontWeight="Bold"/>
+        </StackPanel>
+
+        <!-- SEKCJA: Główna część - filtry i podsumowanie -->
+        <Grid Grid.Column="1" Grid.RowSpan="3" Margin="12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                    <TextBlock Text="Pokaż: " VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <ComboBox x:Name="cmbFiltr" Width="130"/>
+                </StackPanel>
+                <TextBlock x:Name="lblPodsumowanie" Text="Nieodebrane zlecenia: 0" HorizontalAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold"/>
+            </Grid>
+
+            <!-- SEKCJA: Lista zleceń -->
+            <ListBox x:Name="lstZlecenia" Grid.Row="1" Margin="0,10"/>
+
+            <Grid Grid.Row="2">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                    <TextBlock Text="Status zaznaczonego: " VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <ComboBox x:Name="cmbStatus" Width="120"/>
+                </StackPanel>
+                <Button x:Name="btnUsun" Content="Usuń zaznaczone" HorizontalAlignment="Right" Padding="10,5"/>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>
