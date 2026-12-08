@@ -1,6 +1,6 @@
 ﻿// Plik: MainWindow.xaml.cs
 // Opis: Obsługa formularza i przyjmowanie roweru do serwisu
-// Etap: 2
+// Etap: 3
 
 using System.Text;
 using System.Windows;
@@ -12,6 +12,9 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using SerwisRowerowy.Services;
+using SerwisRowerowy.Models;
+using System.Collections.ObjectModel;
 
 namespace SerwisRowerowy;
 
@@ -27,7 +30,11 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        dgZlecenia.ItemsSource = zlecenia;
     }
+
+    private ObservableCollection<Zlecenie> zlecenia = new ObservableCollection<Zlecenie>();
+    private int numerZlecenia = 1;
 
     /// <summary>
     /// po kliknięciu przycisku odbywa się walidacja danych z formularza, a potem dodawanie nowego zlecenia do listy lub ostrzeżenie o błędnych dnaych
@@ -54,15 +61,57 @@ public partial class MainWindow : Window
             MessageBox.Show("Podaj dane klienta", "Ostrzeżenie", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
+        if (Walidator.CzyPoprawnyTelefon(telefon) == false && Walidator.CzyPoprawnyKlient(klient) == false)
+        {
+            MessageBox.Show("Podaj prawidłowe dane klienta i telefonu", "Ostrzeżenie", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        } else if (Walidator.CzyPoprawnyTelefon(telefon) == false)
+        {
+            MessageBox.Show("Podaj prawidłowy telefonu", "Ostrzeżenie", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        } else if (Walidator.CzyPoprawnyKlient(klient) == false)
+        {
+            MessageBox.Show("Podaj prawidłowe dane klienta", "Ostrzeżenie", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
 
-        string wpis = $"{klient}: telefon {telefon} | Rower: {rower}, opis usterki: {opis}";
-        lstZlecenia.Items.Add(wpis);
-
+        Zlecenie zlecenie = new Zlecenie
+        {
+            Numer = numerZlecenia,
+            Klient = klient,
+            Telefon = telefon,
+            Rower = rower,
+            Opis = opis,
+            Przyjeto = DateTime.Now
+        };
+        zlecenia.Add(zlecenie);
         txtKlient.Clear();
         txtTelefon.Clear();
         txtRower.Clear();
         txtOpis.Clear();
 
-        MessageBox.Show($"Przyjęto zlecenie nr {lstZlecenia.Items.Count}", "Przyjęto", MessageBoxButton.OK);
+        MessageBox.Show($"Przyjęto zlecenie nr {numerZlecenia}", "Przyjęto", MessageBoxButton.OK);
+        numerZlecenia++;
     }
+
+    /// <summary>
+    /// odpowiada za usuwanie zaznaczonego zlecenia
+    /// </summary>
+    private void BtnUsun_Click(object sender, RoutedEventArgs e) { 
+        if (dgZlecenia.SelectedItem is Zlecenie wybrane)
+        {
+            //https://wpf-tutorial.com/dialogs/the-messagebox/
+            MessageBoxResult wybor = MessageBox.Show("Usunąć zaznaczone zlecenie?", "Usuwanie", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
+            if (wybor == MessageBoxResult.Yes)
+            {
+                zlecenia.Remove(wybrane);
+            }        
+        } else
+        {
+            MessageBox.Show("Nie wybrano zlecenia do usunięcia", "Usuwanie", MessageBoxButton.OK);
+        }
+    }
+
+
+    
 }
