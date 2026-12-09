@@ -31,6 +31,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         dgZlecenia.ItemsSource = zlecenia;
+        cmbStatus.ItemsSource = Enum.GetValues(typeof(StatusZlecenia));
     }
 
     private ObservableCollection<Zlecenie> zlecenia = new ObservableCollection<Zlecenie>();
@@ -92,6 +93,8 @@ public partial class MainWindow : Window
 
         MessageBox.Show($"Przyjęto zlecenie nr {numerZlecenia}", "Przyjęto", MessageBoxButton.OK);
         numerZlecenia++;
+
+        AktualizacjaPodsumowania();
     }
 
     /// <summary>
@@ -105,11 +108,37 @@ public partial class MainWindow : Window
             if (wybor == MessageBoxResult.Yes)
             {
                 zlecenia.Remove(wybrane);
+                AktualizacjaPodsumowania();
             }        
         } else
         {
             MessageBox.Show("Nie wybrano zlecenia do usunięcia", "Usuwanie", MessageBoxButton.OK);
         }
+
+    }
+
+    /// <summary>
+    /// po zmianie statusu wskazanego roweru odswieza ilosc nieodebranych zlecen
+    /// </summary>
+    private void CmbStatus_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        AktualizacjaPodsumowania();
+    }
+
+    /// <summary>
+    /// liczenie ile zleceń nie zostalo odebranych i aktualizuje podsumowanie
+    /// </summary>
+    private void AktualizacjaPodsumowania()
+    {
+        int nieodebrane = 0;
+        foreach (Zlecenie z in zlecenia)
+        {
+            if (z.Status != StatusZlecenia.Odebrane)
+            {
+                nieodebrane++;
+            }
+        } 
+        lblPodsumowanie.Text = "Nieodebrane zlecenia: " + nieodebrane;
     }
 
 

@@ -56,20 +56,34 @@
             <!--https://learn.microsoft.com/en-us/dotnet/desktop/wpf/controls/datagrid#selection-->
             <!--Pojedyncze zaznaczanie wierszy, tylko do odczytu-->
             <DataGrid x:Name="dgZlecenia" AutoGenerateColumns="False" Grid.Row="1" Margin="0,15" IsReadOnly="True" SelectionMode="Single">
-            <DataGrid.Columns>
+                <DataGrid.RowStyle>
+                    <!--ŹRÓDŁO: https://www.youtube.com/watch?v=KQC-OzBH-g8
+                    WYJAŚNIENIE: wiersze ze statusem Gotowe zmieniają kolor na zoielony-->
+                    <Style TargetType="DataGridRow">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Status}" Value="Gotowe">
+                                <Setter Property="Background" Value="LightGreen"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </DataGrid.RowStyle>
+                <DataGrid.Columns>
                 <DataGridTextColumn Header="Nr" Binding="{Binding Numer}" Width="40"/>
                 <DataGridTextColumn Header="Klient" Binding="{Binding Klient}" Width="*"/>
                 <DataGridTextColumn Header="Telefon" Binding="{Binding Telefon}" Width="110"/>
                 <DataGridTextColumn Header="Rower" Binding="{Binding Rower}" Width="*"/>
-                <DataGridTextColumn Header="Przyjęto" Binding="{Binding Przyjeto, StringFormat=dd.MM.yyyy}" Width="125"/>
-                <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="*"/>
+                    <DataGridTextColumn Header="Przyjęto" Binding="{Binding Przyjeto, StringFormat=dd.MM.yyyy}" Width="125"/>
+                    <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="100"/>
                 <DataGridTextColumn Header="Koszt" Binding="{Binding Koszt}" Width="*"/>
                 </DataGrid.Columns>
             </DataGrid>
             <Grid Grid.Row="2">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
                     <TextBlock Text="Status zaznaczonego: " VerticalAlignment="Center" Margin="0,0,8,0"/>
-                    <ComboBox x:Name="cmbStatus" Width="120"/>
+                    <!--ŹRÓDŁO:  https://learn.microsoft.com/en-us/dotnet/api/system.windows.data.binding.mode?view=windowsdesktop-11.0
+                    WYJAŚNIENIE: aktualizwanie statusu zaznaczonego zlecenia po wybraniu z listy-->
+                    <ComboBox x:Name="cmbStatus" Width="120" SelectedItem="{Binding SelectedItem.Status, ElementName=dgZlecenia, Mode=TwoWay}"
+                        SelectionChanged="CmbStatus_SelectionChanged"/>
                 </StackPanel>
                 <Button x:Name="btnUsun" Content="Usuń zaznaczone" HorizontalAlignment="Right" Padding="10,5" Click="BtnUsun_Click"/>
             </Grid>
