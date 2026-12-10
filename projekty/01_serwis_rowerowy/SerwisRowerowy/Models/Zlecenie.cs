@@ -18,6 +18,7 @@ public class Zlecenie : INotifyPropertyChanged
     public string Opis { get; set; } = string.Empty;
     public DateTime Przyjeto { get; set; }
     private StatusZlecenia status = StatusZlecenia.Przyjete;
+    public decimal Koszt { get; set; }
 
     /// <summary>
     /// 

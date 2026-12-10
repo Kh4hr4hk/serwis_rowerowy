@@ -31,7 +31,7 @@
             <TextBlock TextWrapping="Wrap" Text="Opis usterki:" FontSize="10"/>
             <TextBox x:Name="txtOpis" Height="50" TextWrapping="Wrap" AcceptsReturn="True" Padding="5" VerticalContentAlignment="Top"/>
             <TextBlock TextWrapping="Wrap" Text="Usługi (wybierz kilka):" FontSize="10"/>
-            <ListBox x:Name="lstUslugi" Height="100" SelectionMode="Multiple" />
+            <ListBox x:Name="lstUslugi" Height="110" SelectionMode="Multiple" SelectionChanged="lstUslugi_SelectionChanged"/>
             <TextBlock x:Name="lblKoszt" Text="Koszt: 0,00 zł" FontWeight="Bold" FontSize="11" Margin="0,10,0,10"/>
             <Button x:Name="btnPrzyjmij" Content="Przyjmij" Padding="10,5" Margin="0,20,0,10" Click="BtnPrzyjmij_Click" Background="#FFA6E8F9" FontWeight="Bold" Foreground="Black"/>
         </StackPanel>
@@ -47,7 +47,9 @@
             <Grid Grid.Row="0">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
                     <TextBlock Text="Pokaż: " VerticalAlignment="Center" Margin="0,0,8,0"/>
-                    <ComboBox x:Name="cmbFiltr" Width="130"/>
+                    <!--ŹRÓDŁO: https://begincodingnow.com/wpf-combobox-selectionchanged/
+                    WYJASNIENIE:  przypisanie funkcji do wydarzenia zmiany-->
+                    <ComboBox x:Name="cmbFiltr" Width="130" SelectionChanged="cmbFiltr_SelectionChanged"/>
                 </StackPanel>
                 <TextBlock x:Name="lblPodsumowanie" Text="Nieodebrane zlecenia: 0" HorizontalAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold"/>
             </Grid>

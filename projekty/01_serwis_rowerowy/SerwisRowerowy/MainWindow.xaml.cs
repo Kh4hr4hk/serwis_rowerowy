@@ -1,6 +1,6 @@
 ﻿// Plik: MainWindow.xaml.cs
 // Opis: Obsługa formularza i przyjmowanie roweru do serwisu
-// Etap: 3
+// Etap: 5
 
 using System.Text;
 using System.Windows;
@@ -13,6 +13,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using SerwisRowerowy.Services;
+using System.Linq;
 using SerwisRowerowy.Models;
 using System.Collections.ObjectModel;
 
@@ -24,6 +25,7 @@ namespace SerwisRowerowy;
 /// </summary>
 public partial class MainWindow : Window
 {
+    private Cennik cennik = new Cennik();
     /// <summary>
     /// inicjalizacja  komponentów głownego okna aplikacji
     /// </summary>
@@ -32,6 +34,13 @@ public partial class MainWindow : Window
         InitializeComponent();
         dgZlecenia.ItemsSource = zlecenia;
         cmbStatus.ItemsSource = Enum.GetValues(typeof(StatusZlecenia));
+        lstUslugi.ItemsSource = cennik.Uslugi;
+        cmbFiltr.Items.Add("Wszystkie");
+        foreach(StatusZlecenia sz in Enum.GetValues(typeof(StatusZlecenia)))
+        {
+            cmbFiltr.Items.Add(sz);
+        }
+        cmbFiltr.SelectedIndex = 0;
     }
 
     private ObservableCollection<Zlecenie> zlecenia = new ObservableCollection<Zlecenie>();
@@ -76,6 +85,9 @@ public partial class MainWindow : Window
             return;
         }
 
+        var wybrane = lstUslugi.SelectedItems.Cast<Usluga>();
+        decimal koszt = cennik.Wycen(wybrane);
+
         Zlecenie zlecenie = new Zlecenie
         {
             Numer = numerZlecenia,
@@ -83,14 +95,16 @@ public partial class MainWindow : Window
             Telefon = telefon,
             Rower = rower,
             Opis = opis,
-            Przyjeto = DateTime.Now
+            Przyjeto = DateTime.Now,
+            Koszt = koszt
         };
         zlecenia.Add(zlecenie);
         txtKlient.Clear();
         txtTelefon.Clear();
         txtRower.Clear();
         txtOpis.Clear();
-
+        FiltrOdswiezanie();
+        lstUslugi.UnselectAll();
         MessageBox.Show($"Przyjęto zlecenie nr {numerZlecenia}", "Przyjęto", MessageBoxButton.OK);
         numerZlecenia++;
 
@@ -114,6 +128,7 @@ public partial class MainWindow : Window
         {
             MessageBox.Show("Nie wybrano zlecenia do usunięcia", "Usuwanie", MessageBoxButton.OK);
         }
+        FiltrOdswiezanie();
 
     }
 
@@ -123,6 +138,7 @@ public partial class MainWindow : Window
     private void CmbStatus_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         AktualizacjaPodsumowania();
+        FiltrOdswiezanie();
     }
 
     /// <summary>
@@ -141,6 +157,44 @@ public partial class MainWindow : Window
         lblPodsumowanie.Text = "Nieodebrane zlecenia: " + nieodebrane;
     }
 
+    /// <summary>
+    /// przelicza i wyswietla koszt wybranych uslug w serrwisie na bieżąco
+    /// </summary>
+    private void lstUslugi_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        //ŹRÓDŁO: https://learn.microsoft.com/en-us/dotnet/api/system.linq.enumerable.cast
+        //WYJAŚNIENIE: zamienia wybane z ogólnego typu object na obiekty klasy Usluga
+        var wybrane = lstUslugi.SelectedItems.Cast<Usluga>();
+        decimal koszt = cennik.Wycen(wybrane);
+        lblKoszt.Text = $"Koszt: {koszt} zł";
 
-    
+    }
+    /// <summary>
+    /// odswiezanie widoku tabeli po zmienieniu wybranego statusu
+    /// </summary>
+    private void cmbFiltr_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        FiltrOdswiezanie();
+    }
+
+    /// <summary>
+    /// odswiezanie widoku w tabeli wg statusu filtra
+    /// </summary>
+    private void FiltrOdswiezanie()
+    {
+        if (cmbFiltr.SelectedItem is StatusZlecenia wybranyStatus)
+        {
+            List<Zlecenie> tmp = new List<Zlecenie>();
+
+            foreach (Zlecenie z in zlecenia)
+            {
+                if (z.Status == wybranyStatus){
+                    tmp.Add(z);
+                }
+            }
+            dgZlecenia.ItemsSource = tmp;
+        }else{
+            dgZlecenia.ItemsSource = zlecenia;
+        }
+    }
 }
