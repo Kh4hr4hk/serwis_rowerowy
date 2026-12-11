@@ -18,15 +18,15 @@ public class Walidator
         {
             return false;
         } else {
-            //https://learn.microsoft.com/pl-pl/dotnet/api/system.string.replace?view=net-11.0
-            //pozwala usunąć wszystkie spacje dla łatwego sprawdzenia poprawności telefonu
+            //ŹRÓDŁO: https://learn.microsoft.com/pl-pl/dotnet/api/system.string.replace?view=net-11.0
+            //WYJAŚNIENIE: pozwala usunąć wszystkie spacje dla łatwego sprawdzenia poprawności telefonu
             tel = tel.Trim().Replace(" ","");
             if (tel.Length == 9)
             {
                 foreach (char d in tel)
                 {
-                    //https://learn.microsoft.com/pl-pl/dotnet/api/system.char.isdigit?view=net-10.0
-                    //sprawdza czy podany char NIE JEST cyfrą
+                    //ŹRÓDŁO: https://learn.microsoft.com/pl-pl/dotnet/api/system.char.isdigit?view=net-10.0
+                    //WYJAŚNIENIE: sprawdza czy podany char NIE JEST cyfrą
                     if (!char.IsDigit(d))
                     {
                         return false;

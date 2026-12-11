@@ -21,7 +21,7 @@ public class Zlecenie : INotifyPropertyChanged
     public decimal Koszt { get; set; }
 
     /// <summary>
-    /// 
+    /// obecny status zlecenia, interface wi eo jego zmianie
     /// </summary>
     public StatusZlecenia Status
     {
@@ -32,6 +32,10 @@ public class Zlecenie : INotifyPropertyChanged
         set
         {
             status = value;
+            //ŹRÓDŁO: https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/strings/nameof
+            //WYJAŚNIENIE: zwraca nazwe wlasciwosci jako zwyczajny tekst i wysylamy do okna info,
+            //jakie pole się zmieniło. Natomiast PropertyChanged? sprawdza czy tabela nasluchuje zmian,
+            //jesli nie to program omija linię, ianczej uruchamia PropertyChanged co informuje okno o koniecznosci odswiezenia
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Status)));
         }
     }
@@ -41,18 +45,7 @@ public class Zlecenie : INotifyPropertyChanged
     public Zlecenie() { }
 
     //ŹRÓDŁO: https://doc.esri.com/en/arcgis-pro/latest/sdk/api-reference/topic10188.html
-    //WYJAŚNIENIE: 
+    //WYJAŚNIENIE: zdarzenie wymagane przez INotifyPropertyChanged, wiadomo o zmianie wlasciwosci
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    public void Zmiana (string nazwaWlasciwosci)
-    {
-        //ŹRÓDŁO: https://learn.microsoft.com/pl-pl/dotnet/api/system.componentmodel.inotifypropertychanged.propertychanged?view=net-10.0
-        //WYJAŚNIENIE: 
-        if (PropertyChanged != null)
-        {
-            //ŹRÓDŁO: https://www.reddit.com/r/learnprogramming/comments/jcuock/propertychangedinvoked_syntax_explanation/
-            //WYJAŚNIENIE: 
-            PropertyChanged(this, new PropertyChangedEventArgs(nazwaWlasciwosci));
-        }
-    }
 }

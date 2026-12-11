@@ -1,6 +1,6 @@
 ﻿// Plik: MainWindow.xaml.cs
 // Opis: Obsługa formularza i przyjmowanie roweru do serwisu
-// Etap: 5
+// Etap: 6
 
 using System.Text;
 using System.Windows;
@@ -26,12 +26,22 @@ namespace SerwisRowerowy;
 public partial class MainWindow : Window
 {
     private Cennik cennik = new Cennik();
+    private ZleceniaRepository repo = new ZleceniaRepository("Data Source=serwis.db");
+    private ObservableCollection<Zlecenie> zlecenia = new ObservableCollection<Zlecenie>();
+    private int numerZlecenia = 1;
     /// <summary>
     /// inicjalizacja  komponentów głownego okna aplikacji
     /// </summary>
     public MainWindow()
     {
         InitializeComponent();
+        repo.Inicjalizuj();
+        List<Zlecenie> bazowe = repo.PobierzWszystkie();
+        foreach (Zlecenie z in bazowe)
+        {
+            zlecenia.Add(z);
+            if (z.Numer >= numerZlecenia) numerZlecenia = z.Numer + 1;
+        }
         dgZlecenia.ItemsSource = zlecenia;
         cmbStatus.ItemsSource = Enum.GetValues(typeof(StatusZlecenia));
         lstUslugi.ItemsSource = cennik.Uslugi;
@@ -42,10 +52,6 @@ public partial class MainWindow : Window
         }
         cmbFiltr.SelectedIndex = 0;
     }
-
-    private ObservableCollection<Zlecenie> zlecenia = new ObservableCollection<Zlecenie>();
-    private int numerZlecenia = 1;
-
     /// <summary>
     /// po kliknięciu przycisku odbywa się walidacja danych z formularza, a potem dodawanie nowego zlecenia do listy lub ostrzeżenie o błędnych dnaych
     /// </summary>
@@ -98,6 +104,7 @@ public partial class MainWindow : Window
             Przyjeto = DateTime.Now,
             Koszt = koszt
         };
+        repo.Dodaj(zlecenie);
         zlecenia.Add(zlecenie);
         txtKlient.Clear();
         txtTelefon.Clear();
@@ -105,7 +112,7 @@ public partial class MainWindow : Window
         txtOpis.Clear();
         FiltrOdswiezanie();
         lstUslugi.UnselectAll();
-        MessageBox.Show($"Przyjęto zlecenie nr {numerZlecenia}", "Przyjęto", MessageBoxButton.OK);
+        MessageBox.Show($"Przyjęto zlecenie nr {zlecenie.Numer}", "Przyjęto", MessageBoxButton.OK);
         numerZlecenia++;
 
         AktualizacjaPodsumowania();
@@ -121,6 +128,7 @@ public partial class MainWindow : Window
             MessageBoxResult wybor = MessageBox.Show("Usunąć zaznaczone zlecenie?", "Usuwanie", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
             if (wybor == MessageBoxResult.Yes)
             {
+                repo.Usun(wybrane.Numer);
                 zlecenia.Remove(wybrane);
                 AktualizacjaPodsumowania();
             }        
@@ -137,6 +145,10 @@ public partial class MainWindow : Window
     /// </summary>
     private void CmbStatus_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
+        if(dgZlecenia.SelectedItem is Zlecenie wybrane)
+        {
+            repo.Aktualizuj(wybrane);
+        }
         AktualizacjaPodsumowania();
         FiltrOdswiezanie();
     }

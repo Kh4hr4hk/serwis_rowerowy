@@ -1,13 +1,13 @@
 //Plik: Models/StatusZlecenia.cs
-//Opis:
+//Opis: typ wyliczeniowy do okreslenia mozliwych statusow przy realizacji zamowienia
 //Etap: 4
 
 namespace SerwisRowerowy.Models;
 
 //ŹRÓDŁO: https://www.w3schools.com/cs/cs_enums.php
-//WYJAŚNIENIE: 
+//WYJAŚNIENIE: enum pozwala definiować stałą liste statusow, dzięki temu unika się literówek pózniejszych
 /// <summary>
-/// njnk
+/// okreslanie możliwych etapow realizacji zlecenia
 /// </summary>
 public enum StatusZlecenia
 {

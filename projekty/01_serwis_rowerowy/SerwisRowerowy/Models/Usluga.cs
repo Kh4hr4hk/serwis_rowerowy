@@ -12,7 +12,7 @@ public class Usluga
     public decimal Cena { get; set; }
 
     /// <summary>
-    /// 
+    /// zwraca czytelny tekst dla usługi z jej nazwą i ceną
     /// </summary>
     public override string ToString()
     {
