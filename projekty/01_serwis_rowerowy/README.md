@@ -9,7 +9,7 @@ Aplikacja desktopowa WPF (.NET 10) dla serwisu rowerowego
 Otworzyć plik `SerwisRowerowy.sln` w Visual Studio i uruchomić projekt
 
 ## Źródła i zrzut ekranu
-![działanie programu Serwis Rowerowy]("C:\Users\klarc\source\repos\serwis_rowerowy\projekty\01_serwis_rowerowy\screen.png")
+![działanie programu Serwis Rowerowy](screen.png")
 
 https://www.youtube.com/watch?v=66K5Nmmc9g8
 
